@@ -312,7 +312,8 @@ bool integrate_time(NFmiFastQueryInfo& theQI,
   unsigned long startindex = 0;
   unsigned long endindex = 0;
 
-  for (unsigned int i = 1; i < thePeriods.size(); i++)
+  // The subperiods are numbered from one to size()
+  for (unsigned int i = 1; i <= thePeriods.size(); i++)
   {
     TextGen::WeatherPeriod period = thePeriods.period(i);
 
@@ -484,7 +485,8 @@ float Integrate(NFmiFastQueryInfo& theQI,
 
   theMainTimeCalculator.reset();
 
-  for (unsigned int i = 1; i < thePeriods.size(); i++)
+  // The subperiods are numbered from one to size()
+  for (unsigned int i = 1; i <= thePeriods.size(); i++)
   {
     WeatherPeriod period = thePeriods.period(i);
 
@@ -549,7 +551,8 @@ float Integrate(NFmiFastQueryInfo& theQI,
 
   theMainTimeCalculator.reset();
 
-  for (unsigned int i = 1; i < thePeriods.size(); i++)
+  // The subperiods are numbered from one to size()
+  for (unsigned int i = 1; i <= thePeriods.size(); i++)
   {
     WeatherPeriod period = thePeriods.period(i);
 

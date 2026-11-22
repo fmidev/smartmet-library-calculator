@@ -1,9 +1,11 @@
+#include "ListedPeriodGenerator.h"
 #include "MaximumCalculator.h"
 #include "MeanCalculator.h"
 #include "MinimumCalculator.h"
 #include "QueryDataIntegrator.h"
 #include "SumCalculator.h"
 #include "TextGenPosixTime.h"
+#include "WeatherPeriod.h"
 #include <boost/lexical_cast.hpp>
 #include <newbase/NFmiFastQueryInfo.h>
 #include <newbase/NFmiIndexMask.h>
@@ -106,6 +108,108 @@ void integrate_time(void)
     if (std::abs(result - expected) > 0.1)
       TEST_FAILED("average over time failed, got result " + lexical_cast<string>(result) +
                   " instead of " + lexical_cast<string>(expected));
+  }
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Test Integrate() over time with subperiods
+ *
+ * Every subperiod must be used, also the last one
+ */
+// ----------------------------------------------------------------------
+
+void integrate_subperiods(void)
+{
+  using namespace std;
+
+  NFmiFastQueryInfo q = NFmiFastQueryInfo(theQD.get());
+  q.First();
+  q.Param(kFmiTemperature);
+
+  // Two subperiods of five hours
+  TextGenPosixTime time1 = q.Time();
+  TextGenPosixTime time2 = time1;
+  time2.ChangeByHours(5);
+  TextGenPosixTime time3 = time1;
+  time3.ChangeByHours(6);
+  TextGenPosixTime time4 = time1;
+  time4.ChangeByHours(11);
+
+  WeatherPeriod period1(time1, time2);
+  WeatherPeriod period2(time3, time4);
+  ListedPeriodGenerator periods(WeatherPeriod(time1, time4));
+  periods.add(period1);
+  periods.add(period2);
+
+  // At the current location
+
+  {
+    MaximumCalculator maxcalc;
+    const float max1 = Integrate(q, time1, time2, maxcalc);
+    const float max2 = Integrate(q, time3, time4, maxcalc);
+    const float expected = (max1 + max2) / 2;
+
+    if (std::abs(max1 - max2) < 0.5)
+      TEST_FAILED("The maxima of the subperiods are too close for the test: " +
+                  lexical_cast<string>(max1) + " and " + lexical_cast<string>(max2));
+
+    MaximumCalculator subcalc;
+    MeanCalculator maincalc;
+    const float result = Integrate(q, periods, subcalc, maincalc);
+
+    if (std::abs(result - expected) > 0.01)
+      TEST_FAILED("mean of subperiod maxima failed, got result " + lexical_cast<string>(result) +
+                  " instead of " + lexical_cast<string>(expected));
+  }
+
+  // At a given coordinate
+
+  {
+    const NFmiPoint helsinki(25, 60);
+
+    MaximumCalculator maxcalc;
+    const float max1 = Integrate(q, helsinki, time1, time2, maxcalc);
+    const float max2 = Integrate(q, helsinki, time3, time4, maxcalc);
+    const float expected = (max1 + max2) / 2;
+
+    MaximumCalculator subcalc;
+    MeanCalculator maincalc;
+    const float result = Integrate(q, helsinki, periods, subcalc, maincalc);
+
+    if (std::abs(result - expected) > 0.01)
+      TEST_FAILED("mean of subperiod maxima at a coordinate failed, got result " +
+                  lexical_cast<string>(result) + " instead of " + lexical_cast<string>(expected));
+  }
+
+  // For each grid point of an area
+
+  {
+    NFmiIndexMask mask = NFmiIndexMaskTools::MaskDistance(*theGrid, NFmiPoint(25, 60), 50);
+
+    MaximumCalculator subcalc;
+    MeanCalculator maincalc;
+    std::vector<float> results;
+    if (!IntegrateTime(q, periods, subcalc, maincalc, mask, results))
+      TEST_FAILED("Integration over subperiods for each grid point failed");
+    if (results.empty())
+      TEST_FAILED("Integration over subperiods returned no grid points");
+
+    // The first grid point of the mask
+    q.First();
+    q.Param(kFmiTemperature);
+    q.LocationIndex(*mask.begin());
+    MaximumCalculator maxcalc;
+    const float max1 = Integrate(q, time1, time2, maxcalc);
+    const float max2 = Integrate(q, time3, time4, maxcalc);
+    const float expected = (max1 + max2) / 2;
+
+    if (std::abs(results[0] - expected) > 0.01)
+      TEST_FAILED("mean of subperiod maxima at a grid point failed, got result " +
+                  lexical_cast<string>(results[0]) + " instead of " +
+                  lexical_cast<string>(expected));
   }
 
   TEST_PASSED();
@@ -466,6 +570,7 @@ class tests : public tframe::tests
   void test(void)
   {
     TEST(integrate_time);
+    TEST(integrate_subperiods);
     TEST(integrate_space);
     TEST(integrate_time_space);
     TEST(integrate_space_time);
