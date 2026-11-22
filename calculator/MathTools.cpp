@@ -30,7 +30,7 @@ namespace MathTools
 int to_precision(float theValue, int thePrecision)
 {
   if (thePrecision <= 0)
-    lroundf(theValue);
+    return lroundf(theValue);
   return lroundf(theValue / thePrecision) * thePrecision;
 }
 

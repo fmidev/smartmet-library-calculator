@@ -30,6 +30,13 @@ void to_precision()
   if (MathTools::to_precision(15, 50) != 0)
     TEST_FAILED("to_precision(15,50) failed");
 
+  // Precision zero or less means rounding to an integer
+  if (MathTools::to_precision(15.4F, 0) != 15)
+    TEST_FAILED("to_precision(15.4,0) failed");
+
+  if (MathTools::to_precision(15.6F, -1) != 16)
+    TEST_FAILED("to_precision(15.6,-1) failed");
+
   TEST_PASSED();
 }
 
