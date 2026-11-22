@@ -29,6 +29,29 @@ void structors(void)
 }
 
 //! Test accessors
+void invalid_coordinates(void)
+{
+  // A single number is neither a known location nor a coordinate pair
+  for (const char* spec : {"25", "25,60,70"})
+  {
+    try
+    {
+      TextGen::WeatherArea area(spec);
+      TEST_FAILED(std::string("Should fail to construct an area from '") + spec + "'");
+    }
+    catch (const tframe::failed&)
+    {
+      throw;
+    }
+    catch (...)
+    {
+    }
+  }
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+
 void accessors(void)
 {
   using namespace TextGen;
@@ -119,6 +142,7 @@ class tests : public tframe::tests
   void test(void)
   {
     TEST(structors);
+    TEST(invalid_coordinates);
     TEST(accessors);
     TEST(comparisons);
   }

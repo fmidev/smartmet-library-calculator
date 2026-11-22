@@ -461,6 +461,8 @@ void WeatherArea::parse_specs(const std::string& theSpecs)
     try
     {
       auto tmp = NFmiStringTools::Split<std::vector<float> >(spec);
+      if (tmp.size() != 2)
+        throw Fmi::Exception(BCP, "Expecting a longitude and a latitude");
       itsPoint = NFmiPoint(tmp[0], tmp[1]);
     }
     catch (...)
