@@ -16,6 +16,9 @@ class WindChillQueryInfo : public NFmiFastQueryInfo
 
   float GetFloatValue(unsigned long theIndex) const override;
 
+  // The value at the current location and time, also for a point (not only for index access)
+  float FloatValue() const override { return GetFloatValue(Index()); }
+
   using NFmiFastQueryInfo::FloatValue;
 
  private:

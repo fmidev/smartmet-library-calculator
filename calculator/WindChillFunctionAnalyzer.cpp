@@ -236,7 +236,8 @@ WeatherResult WindChillFunctionAnalyzer::analyze(const AnalysisSources& theSourc
     return {result, error};
   }
 
-  if (!(qi.Location(theArea.point())))
+  // The location must be set for the info which is integrated, not for the one it was copied from
+  if (!(wi.Location(theArea.point())))
   {
     std::ostringstream msg;
     msg << "Could not set desired coordinate (" << theArea.point().X() << ',' << theArea.point().Y()
