@@ -326,9 +326,14 @@ TextGenPosixTime TextGenPosixTime::UtcTime(const TextGenPosixTime& localTime)
 //
 TextGenPosixTime TextGenPosixTime::LocalTime(const TextGenPosixTime& utcTime)
 {
-  const Fmi::TimeDuration offset = zone_offset(utcTime.itsPosixTime);
+  // Note: zone_offset() would interpret the UTC time as a wall clock time, which gives the
+  // wrong offset near daylight saving time changes
+  std::string timeZoneId(get_timezone_id().empty() ? DEFAULT_TZ_ID : get_timezone_id());
+  const Fmi::TimeZonePtr timeZone =
+      Fmi::TimeZoneFactory::instance().time_zone_from_string(timeZoneId);
+  const Fmi::LocalDateTime ldt(utcTime.itsPosixTime, timeZone);
 
-  Fmi::DateTime localptime = utcTime.itsPosixTime + offset;
+  Fmi::DateTime localptime = ldt.local_time();
 
   return localptime;
 }

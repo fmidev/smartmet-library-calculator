@@ -186,6 +186,25 @@ void tolocaltime()
            .IsEqual(TextGenPosixTime(2003, 9, 7, 17, 30)))
     TEST_FAILED("Failed to convert 7.9.2003 12:00 UTC to 17:30 IST");
 
+  // Near a daylight saving time change the offset is that of the UTC time, not the offset
+  // the same clock reading would have as a local time
+  TextGenPosixTime::SetThreadTimeZone("Europe/Helsinki");
+  if (!TextGenPosixTime::LocalTime(TextGenPosixTime(2024, 3, 31, 0, 30))
+           .IsEqual(TextGenPosixTime(2024, 3, 31, 2, 30)))
+    TEST_FAILED("Failed to convert 31.3.2024 00:30 UTC to 02:30 EET");
+  if (!TextGenPosixTime::LocalTime(TextGenPosixTime(2024, 3, 31, 1, 30))
+           .IsEqual(TextGenPosixTime(2024, 3, 31, 4, 30)))
+    TEST_FAILED("Failed to convert 31.3.2024 01:30 UTC to 04:30 EEST");
+  if (!TextGenPosixTime::LocalTime(TextGenPosixTime(2024, 10, 27, 0, 30))
+           .IsEqual(TextGenPosixTime(2024, 10, 27, 3, 30)))
+    TEST_FAILED("Failed to convert 27.10.2024 00:30 UTC to 03:30 EEST");
+  if (!TextGenPosixTime::LocalTime(TextGenPosixTime(2024, 10, 27, 1, 30))
+           .IsEqual(TextGenPosixTime(2024, 10, 27, 3, 30)))
+    TEST_FAILED("Failed to convert 27.10.2024 01:30 UTC to 03:30 EET");
+  if (!TextGenPosixTime::LocalTime(TextGenPosixTime(2024, 10, 27, 3, 30))
+           .IsEqual(TextGenPosixTime(2024, 10, 27, 5, 30)))
+    TEST_FAILED("Failed to convert 27.10.2024 03:30 UTC to 05:30 EET");
+
   TextGenPosixTime::ResetThreadTimeZone();
 
   TEST_PASSED();
