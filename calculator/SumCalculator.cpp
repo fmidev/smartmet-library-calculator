@@ -36,7 +36,10 @@ SumCalculator::SumCalculator() : itsAcceptor(new DefaultAcceptor()) {}
 
 void SumCalculator::operator()(float theValue)
 {
-  ++itsCounter;
+  // Missing values are not counted: the sum of missing values only is missing, not zero.
+  // Values rejected by the acceptor are counted, their sum is zero.
+  if (theValue != kFloatMissing)
+    ++itsCounter;
   if (itsAcceptor->accept(theValue))
   {
     itsSum += theValue;
