@@ -115,6 +115,53 @@ void integrate_time(void)
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test Integrate() over time and space at the end of the data
+ *
+ * The last time step must be used, and a period ending after the data
+ * uses the available time steps like the other integrations do
+ */
+// ----------------------------------------------------------------------
+
+void integrate_time_space_at_data_end(void)
+{
+  using namespace std;
+  using namespace TextGen::QueryDataIntegrator;
+  using namespace NFmiIndexMaskTools;
+
+  NFmiFastQueryInfo q = NFmiFastQueryInfo(theQD.get());
+  q.First();
+  q.Param(kFmiTemperature);
+  q.LastTime();
+  const NFmiMetTime lasttime = q.Time();
+  NFmiMetTime time1 = lasttime;
+  time1.ChangeByHours(-3);
+  NFmiMetTime time3 = lasttime;
+  time3.ChangeByHours(24);
+
+  NFmiIndexMask helsinki = MaskDistance(*theGrid, NFmiPoint(25, 60), 50);
+
+  for (const auto& time2 : {lasttime, time3})
+  {
+    // The sum of all values does not depend on the order of the integrations
+
+    SumCalculator spacemodifier;
+    SumCalculator timemodifier;
+    const float expected = Integrate(q, helsinki, spacemodifier, time1, time2, timemodifier);
+    const float result = Integrate(q, time1, time2, timemodifier, helsinki, spacemodifier);
+
+    if (expected == kFloatMissing)
+      TEST_FAILED("sum over helsinki and time is missing");
+
+    if (result == kFloatMissing || std::abs(result - expected) > 0.01)
+      TEST_FAILED("sum over time and helsinki failed, got result " + lexical_cast<string>(result) +
+                  " instead of " + lexical_cast<string>(expected));
+  }
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Test Integrate() over time with subperiods
  *
  * Every subperiod must be used, also the last one
@@ -573,6 +620,7 @@ class tests : public tframe::tests
     TEST(integrate_subperiods);
     TEST(integrate_space);
     TEST(integrate_time_space);
+    TEST(integrate_time_space_at_data_end);
     TEST(integrate_space_time);
     TEST(integrate_time_space_masks);
   }

@@ -65,9 +65,13 @@ bool findIndices(NFmiFastQueryInfo& theQI,
   if (!firstTime(theQI, theStartTime, theEndTime))
     return false;
   theStartIndex = theQI.TimeIndex();
-  if (!lastTime(theQI, theEndTime))
-    return false;
-  theEndIndex = theQI.TimeIndex();
+
+  // The end index is the first time after the end time. If there is none since the period
+  // ends at the last time of the data or after it, the end index is the number of times.
+  if (lastTime(theQI, theEndTime) && theQI.ValidTime() > theEndTime)
+    theEndIndex = theQI.TimeIndex();
+  else
+    theEndIndex = theQI.SizeTimes();
 
   return (theStartIndex != invalid && theEndIndex != invalid);
 }

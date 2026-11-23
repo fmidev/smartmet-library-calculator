@@ -88,6 +88,29 @@ void findIndices()
   if (endindex != 21 + 25)
     TEST_FAILED("Failed to get end index 46 for 16.08.2003 00:00");
 
+  // The end index is exclusive, also when the period ends at the last time step or after it
+  const unsigned long ntimes = qi.SizeTimes();
+  qi.LastTime();
+  const TextGenPosixTime lasttime = qi.ValidTime();
+  TextGenPosixTime starttime = lasttime;
+  starttime.ChangeByHours(-3);
+  TextGenPosixTime latertime = lasttime;
+  latertime.ChangeByHours(24);
+
+  if (!findIndices(qi, starttime, lasttime, startindex, endindex))
+    TEST_FAILED("Should succeed for the last three hours of the data");
+  if (endindex - startindex != 4)
+    TEST_FAILED("Expected 4 time steps for the last three hours of the data, got " +
+                std::to_string(endindex - startindex));
+  if (endindex != ntimes)
+    TEST_FAILED("The end index should be the number of time steps at the end of the data");
+
+  if (!findIndices(qi, starttime, latertime, startindex, endindex))
+    TEST_FAILED("Should succeed for a period ending after the data");
+  if (endindex - startindex != 4)
+    TEST_FAILED("Expected 4 time steps for a period ending after the data, got " +
+                std::to_string(endindex - startindex));
+
   TEST_PASSED();
 }
 
