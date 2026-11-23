@@ -74,6 +74,9 @@
 #include <newbase/NFmiStringTools.h>
 #include <newbase/NFmiSvgPath.h>
 #include <fstream>
+#include <functional>
+#include <sstream>
+#include <string>
 #include <vector>
 
 namespace
@@ -272,6 +275,12 @@ WeatherArea::WeatherArea(const NFmiSvgPath& theSvgPath, const std::string& theNa
       itsLongitude(180.0),
       itsBooleanParameters(0x0)
 {
+  // The name alone does not identify the area: areas with the same name but different
+  // paths would be equal, and share for example their cached masks. A hash is used since
+  // the path may be long and the key is copied and compared a lot.
+  std::ostringstream path;
+  path << theSvgPath;
+  itsSortKey += '=' + std::to_string(std::hash<std::string>()(path.str()));
 }
 
 // ----------------------------------------------------------------------

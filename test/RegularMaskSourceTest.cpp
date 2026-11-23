@@ -80,6 +80,29 @@ void mask()
 #endif
   }
 
+  // Two areas built from different paths with the same name must get their own masks
+  {
+    const WeatherArea area1(uusimaa.path(), "area");
+    const WeatherArea area2(pohjois_lappi.path(), "area");
+
+    if (area1 == area2)
+      TEST_FAILED("Areas with the same name but different paths should not be equal");
+
+    const mask_type m1 = source.mask(area1, "data", wsource);
+    const mask_type m2 = source.mask(area2, "data", wsource);
+    const mask_type expected = source.mask(pohjois_lappi, "data", wsource);
+    if (m1->size() != 8)
+      TEST_FAILED("Size of the mask of the first area should be 8, not " + Convert(m1->size()));
+    if (m2->size() != expected->size())
+      TEST_FAILED("Size of the mask of the second area should be " + Convert(expected->size()) +
+                  ", not " + Convert(m2->size()));
+
+    // The same path and name give equal areas
+    const WeatherArea area3(uusimaa.path(), "area");
+    if (!(area1 == area3) || area1 < area3 || area3 < area1)
+      TEST_FAILED("Areas with the same name and path should be equal");
+  }
+
   TEST_PASSED();
 }
 
