@@ -2,8 +2,10 @@
 #include "WeatherArea.h"
 #include <newbase/NFmiPoint.h>
 #include <newbase/NFmiSettings.h>
+#include <newbase/NFmiSvgPath.h>
 #include <regression/tframe.h>
 #include <iostream>
+#include <sstream>
 #include <string>
 
 using namespace std;
@@ -133,6 +135,28 @@ void comparisons(void)
   TEST_PASSED();
 }
 
+// ----------------------------------------------------------------------
+
+void boolean_parameters(void)
+{
+  using namespace TextGen;
+
+  Settings::set("qdtext::areas::marine::Merialue", "true");
+
+  NFmiSvgPath path;
+  std::istringstream svg("M 24,60 L 25,60 L 25,61 Z");
+  svg >> path;
+
+  if (!WeatherArea(NFmiPoint(25, 60), "Merialue").isMarine())
+    TEST_FAILED("A point named Merialue should be marine");
+  if (!WeatherArea(path, "Merialue").isMarine())
+    TEST_FAILED("An area built from a path named Merialue should be marine");
+  if (WeatherArea(path, "Maa-alue").isMarine())
+    TEST_FAILED("An area built from a path named Maa-alue should not be marine");
+
+  TEST_PASSED();
+}
+
 //! The actual test driver
 class tests : public tframe::tests
 {
@@ -145,6 +169,7 @@ class tests : public tframe::tests
     TEST(invalid_coordinates);
     TEST(accessors);
     TEST(comparisons);
+    TEST(boolean_parameters);
   }
 
 };  // class tests

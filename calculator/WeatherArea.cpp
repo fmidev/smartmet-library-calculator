@@ -281,6 +281,7 @@ WeatherArea::WeatherArea(const NFmiSvgPath& theSvgPath, const std::string& theNa
   std::ostringstream path;
   path << theSvgPath;
   itsSortKey += '=' + std::to_string(std::hash<std::string>()(path.str()));
+  set_boolean_parameters();
 }
 
 // ----------------------------------------------------------------------
