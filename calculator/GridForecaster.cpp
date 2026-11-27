@@ -22,6 +22,7 @@
 #include "ParameterAnalyzerFactory.h"
 #include "WeatherDataType.h"
 #include "WeatherResult.h"
+#include <macgyver/Cancellation.h>
 #include <memory>
 
 namespace TextGen
@@ -55,6 +56,9 @@ WeatherResult GridForecaster::analyze(const AnalysisSources& theSources,
                                       const Acceptor& theTimeAcceptor,
                                       const Acceptor& theTester) const
 {
+  // Stories make many analyses, each of which integrates over the area and the periods
+  Fmi::check_cancelled();
+
   std::unique_ptr<ParameterAnalyzer> analyzer(ParameterAnalyzerFactory::create(theParameter));
 
   return analyzer->analyze(theSources,
