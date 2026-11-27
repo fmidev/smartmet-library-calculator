@@ -250,6 +250,20 @@ WeatherResult WindChillFunctionAnalyzer::analyze(const AnalysisSources& theSourc
 
   float result = QueryDataIntegrator::Integrate(wi, thePeriods, *subtimemod, *timemod);
 
+  // A point is an area of one point for the area functions which test the values: the
+  // percentage is 0 or 100 and the count 0 or 1, not the value at the point
+
+  if (result != kFloatMissing && (itsAreaFunction == Percentage || itsAreaFunction == Count))
+  {
+    if (!itIsModulo)
+      spacemod.reset(CalculatorFactory::create(itsAreaFunction, theTester));
+    else
+      spacemod.reset(CalculatorFactory::create(itsAreaFunction, theTester, itsModulo));
+    spacemod->acceptor(theAreaAcceptor);
+    (*spacemod)(result);
+    result = (*spacemod)();
+  }
+
   return {result, 0};
 }
 

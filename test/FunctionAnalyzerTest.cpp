@@ -3,6 +3,8 @@
 #include "MaximumWindFunctionAnalyzer.h"
 #include "NullAcceptor.h"
 #include "NullPeriodGenerator.h"
+#include "RangeAcceptor.h"
+#include "RegularFunctionAnalyzer.h"
 #include "Settings.h"
 #include "TextGenPosixTime.h"
 #include "UserWeatherSource.h"
@@ -144,6 +146,108 @@ void windchill_point()
   TEST_PASSED();
 }
 
+// ----------------------------------------------------------------------
+/*!
+ * \brief Percentage as the area function of a point is 0 or 100, not the value at the point
+ *
+ * A point is an area of one point: the share of the area where the value passes the test
+ * is all or nothing. The analyzers used to ignore the area function for a point and returned
+ * the value itself as the percentage.
+ */
+// ----------------------------------------------------------------------
+
+template <typename Analyzer>
+std::string percentage_at_point(const char* theName, const char* theParameter, float theValue)
+{
+  NullPeriodGenerator periods(period());
+
+  for (int above = 0; above < 2; above++)
+  {
+    // The value at the point passes the first test and fails the second one
+    const float limit = (above == 0 ? theValue - 1 : theValue + 1);
+    RangeAcceptor tester;
+    tester.lowerLimit(limit);
+
+    Analyzer analyzer(Percentage, Maximum, Maximum);
+    WeatherResult result = analyzer.analyze(theSources,
+                                            Forecast,
+                                            WeatherArea(thePoint),
+                                            periods,
+                                            NullAcceptor(),
+                                            NullAcceptor(),
+                                            tester,
+                                            "test",
+                                            theParameter);
+
+    const float expected = (above == 0 ? 100 : 0);
+    if (result.value() != expected)
+      return std::string(theName) + ": the percentage at a point with the value " +
+             lexical_cast<string>(theValue) + " and the lower limit " +
+             lexical_cast<string>(limit) + " is " +
+             lexical_cast<string>(result.value()) + " instead of " +
+             lexical_cast<string>(expected);
+  }
+
+  // A value which the area acceptor rejects is not part of the area
+  RangeAcceptor rejector;
+  rejector.lowerLimit(theValue + 1);
+  Analyzer analyzer(Percentage, Maximum, Maximum);
+  WeatherResult result = analyzer.analyze(theSources,
+                                          Forecast,
+                                          WeatherArea(thePoint),
+                                          periods,
+                                          rejector,
+                                          NullAcceptor(),
+                                          NullAcceptor(),
+                                          "test",
+                                          theParameter);
+  if (result.value() != kFloatMissing)
+    return std::string(theName) + ": the percentage of a rejected value is " +
+           lexical_cast<string>(result.value()) + " instead of missing";
+
+  return "";
+}
+
+void percentage_point()
+{
+  // The maximum temperature at the point
+  NFmiFastQueryInfo q(theQD.get());
+  q.First();
+  q.Location(thePoint);
+  q.Param(kFmiTemperature);
+  const WeatherPeriod p = period();
+  float temperature = kFloatMissing;
+  for (q.ResetTime(); q.NextTime();)
+  {
+    TextGenPosixTime t = q.Time();
+    if (t < p.utcStartTime() || t > p.utcEndTime())
+      continue;
+    if (temperature == kFloatMissing || q.FloatValue() > temperature)
+      temperature = q.FloatValue();
+  }
+
+  // The value itself must not look like a valid percentage by accident
+  if (temperature == kFloatMissing || temperature == 0 || temperature == 100)
+    TEST_FAILED("the test is useless, the temperature is " + lexical_cast<string>(temperature));
+
+  std::string msg =
+      percentage_at_point<RegularFunctionAnalyzer>("regular", "Temperature", temperature);
+  if (!msg.empty())
+    TEST_FAILED(msg);
+
+  msg = percentage_at_point<MaximumWindFunctionAnalyzer>(
+      "maximumwind", "maximumwind", expected_maximum(false, false));
+  if (!msg.empty())
+    TEST_FAILED(msg);
+
+  msg = percentage_at_point<WindChillFunctionAnalyzer>(
+      "windchill", "windchill", expected_maximum(false, true));
+  if (!msg.empty())
+    TEST_FAILED(msg);
+
+  TEST_PASSED();
+}
+
 //! The actual test driver
 class tests : public tframe::tests
 {
@@ -154,6 +258,7 @@ class tests : public tframe::tests
   {
     TEST(maximumwind_point);
     TEST(windchill_point);
+    TEST(percentage_point);
   }
 
 };  // class tests
