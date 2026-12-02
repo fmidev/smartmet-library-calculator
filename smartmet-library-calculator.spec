@@ -5,7 +5,7 @@
 %define DEVELNAME %{SPECNAME}-devel
 Summary: Querydata calculator
 Name: %{SPECNAME}
-Version: 26.11.27
+Version: 26.12.2
 Release: 1%{?dist}.fmi
 License: MIT
 Group: Development/Libraries
@@ -23,19 +23,19 @@ BuildRequires: rpm-build
 BuildRequires: gcc-c++
 BuildRequires: make
 BuildRequires: %{smartmet_boost}-devel
-BuildRequires: smartmet-library-newbase-devel >= 26.10.16
-BuildRequires: smartmet-library-macgyver-devel >= 26.10.16
+BuildRequires: smartmet-library-newbase-devel >= 26.12.2
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
 BuildRequires: smartmet-library-gis-devel >= 26.10.16
 BuildRequires: freetype-devel
 %if %{with tests}
 BuildRequires: smartmet-library-regression
 %endif
-Requires: smartmet-library-newbase >= 26.10.17
+Requires: smartmet-library-newbase >= 26.12.2
 #TestRequires: make
 #TestRequires: gcc-c++
 #TestRequires: smartmet-library-regression
-#TestRequires: smartmet-library-macgyver-devel
-#TestRequires: smartmet-library-newbase-devel >= 26.10.16
+#TestRequires: smartmet-library-macgyver-devel >= 26.12.2
+#TestRequires: smartmet-library-newbase-devel >= 26.12.2
 #TestRequires: smartmet-library-gis-devel >= 26.10.16
 #TestRequires: %{smartmet_boost}-devel
 #TestRequires: smartmet-timezones
@@ -72,7 +72,7 @@ rm -rf $RPM_BUILD_ROOT
 Summary: FMI %{DIRNAME} development files
 Provides: %{DEVELNAME}
 Requires: %{SPECNAME} = %{version}-%{release}
-Requires: smartmet-library-macgyver-devel
+Requires: smartmet-library-macgyver-devel >= 26.12.2
 
 %description -n %{DEVELNAME}
 %{DIRNAME} development files
@@ -82,6 +82,10 @@ Requires: smartmet-library-macgyver-devel
 %{_includedir}/smartmet/%{DIRNAME}/*.h
 
 %changelog
+* Wed Dec  2 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.2-1.fmi
+- Fixed MathTools::to_precision for precision zero
+- An area specification with other than two coordinates is rejected
+
 * Fri Nov 27 2026 Andris Pavēnis <andris.pavenis@fmi.fi> 26.11.27-1.fmi
 - Add cancelation check in possibly long operations
 
