@@ -6,7 +6,7 @@
 Summary: Querydata calculator
 Name: %{SPECNAME}
 Version: 26.12.3
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: Development/Libraries
 URL: https://github.com/fmidev/smartmet-library-calculator
@@ -23,19 +23,19 @@ BuildRequires: rpm-build
 BuildRequires: gcc-c++
 BuildRequires: make
 BuildRequires: %{smartmet_boost}-devel
-BuildRequires: smartmet-library-newbase-devel >= 26.12.3
+BuildRequires: smartmet-library-newbase-devel >= 26.12.3-4
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-gis-devel >= 26.12.3
 BuildRequires: freetype-devel
 %if %{with tests}
 BuildRequires: smartmet-library-regression
 %endif
-Requires: smartmet-library-newbase >= 26.12.3
+Requires: smartmet-library-newbase >= 26.12.3-4
 #TestRequires: make
 #TestRequires: gcc-c++
 #TestRequires: smartmet-library-regression
 #TestRequires: smartmet-library-macgyver-devel >= 26.12.3
-#TestRequires: smartmet-library-newbase-devel >= 26.12.3
+#TestRequires: smartmet-library-newbase-devel >= 26.12.3-4
 #TestRequires: smartmet-library-gis-devel >= 26.12.3
 #TestRequires: %{smartmet_boost}-devel
 #TestRequires: smartmet-timezones
@@ -82,6 +82,9 @@ Requires: smartmet-library-macgyver-devel >= 26.12.3
 %{_includedir}/smartmet/%{DIRNAME}/*.h
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-2.fmi
+- Textgen analysis result fixes: every subperiod is used, maximum wind and wind chill values also at points
+
 * Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
 - Repackaged due to the ABI change of the date library in macgyver
 
