@@ -73,6 +73,7 @@ Summary: FMI %{DIRNAME} development files
 Provides: %{DEVELNAME}
 Requires: %{SPECNAME} = %{version}-%{release}
 Requires: smartmet-library-macgyver-devel >= 26.12.3
+Requires: smartmet-library-newbase-devel
 
 %description -n %{DEVELNAME}
 %{DIRNAME} development files
