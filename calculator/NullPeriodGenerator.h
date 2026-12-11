@@ -21,7 +21,6 @@ class NullPeriodGenerator : public WeatherPeriodGenerator
   NullPeriodGenerator() = delete;
   NullPeriodGenerator(WeatherPeriod theMainPeriod);
 
-  ~NullPeriodGenerator() override = default;
   bool undivided() const override;
   size_type size() const override;
   WeatherPeriod period() const override;

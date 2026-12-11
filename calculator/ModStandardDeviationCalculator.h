@@ -19,7 +19,6 @@ class ModStandardDeviationCalculator : public Calculator
  public:
   ModStandardDeviationCalculator() = delete;
   ModStandardDeviationCalculator(int theModulo);
-  ~ModStandardDeviationCalculator() override = default;
   void operator()(float theValue) override;
   float operator()() const override;
   void acceptor(const Acceptor& theAcceptor) override;

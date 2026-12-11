@@ -19,7 +19,6 @@ class ModTrendCalculator : public Calculator
  public:
   ModTrendCalculator() = delete;
   ModTrendCalculator(int theModulo);
-  ~ModTrendCalculator() override = default;
   void operator()(float theValue) override;
   float operator()() const override;
   void acceptor(const Acceptor& theAcceptor) override;

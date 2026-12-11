@@ -18,7 +18,6 @@ class StandardDeviationCalculator : public Calculator
 {
  public:
   StandardDeviationCalculator();
-  ~StandardDeviationCalculator() override = default;
   void operator()(float theValue) override;
   float operator()() const override;
   void acceptor(const Acceptor& theAcceptor) override;

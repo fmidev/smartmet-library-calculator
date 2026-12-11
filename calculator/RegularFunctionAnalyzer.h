@@ -19,7 +19,6 @@ class RegularFunctionAnalyzer : public FunctionAnalyzer
 {
  public:
   RegularFunctionAnalyzer() = delete;
-  ~RegularFunctionAnalyzer() override = default;
   RegularFunctionAnalyzer(const WeatherFunction& theAreaFunction,
                           const WeatherFunction& theTimeFunction,
                           const WeatherFunction& theSubTimeFunction);

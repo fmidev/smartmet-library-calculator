@@ -19,7 +19,6 @@ class WindChillFunctionAnalyzer : public FunctionAnalyzer
 {
  public:
   WindChillFunctionAnalyzer() = delete;
-  ~WindChillFunctionAnalyzer() override = default;
   WindChillFunctionAnalyzer(const WeatherFunction& theAreaFunction,
                             const WeatherFunction& theTimeFunction,
                             const WeatherFunction& theSubTimeFunction);

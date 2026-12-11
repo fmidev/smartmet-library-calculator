@@ -18,7 +18,6 @@ class TrendCalculator : public Calculator
 {
  public:
   TrendCalculator();
-  ~TrendCalculator() override = default;
   void operator()(float theValue) override;
   float operator()() const override;
   void acceptor(const Acceptor& theAcceptor) override;

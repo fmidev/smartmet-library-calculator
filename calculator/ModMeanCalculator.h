@@ -19,7 +19,6 @@ class ModMeanCalculator : public Calculator
  public:
   ModMeanCalculator() = delete;
   ModMeanCalculator(int theModulo);
-  ~ModMeanCalculator() override = default;
   void operator()(float theValue) override;
   float operator()() const override;
   void acceptor(const Acceptor& theAcceptor) override;

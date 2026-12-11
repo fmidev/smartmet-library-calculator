@@ -19,7 +19,6 @@ class MedianCalculator : public Calculator
 {
  public:
   MedianCalculator();
-  ~MedianCalculator() override = default;
   void operator()(float theValue) override;
   float operator()() const override;
   void acceptor(const Acceptor& theAcceptor) override;

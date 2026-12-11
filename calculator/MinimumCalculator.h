@@ -18,7 +18,6 @@ class MinimumCalculator : public Calculator
 {
  public:
   MinimumCalculator();
-  ~MinimumCalculator() override = default;
   void operator()(float theValue) override;
   float operator()() const override;
   void acceptor(const Acceptor& theAcceptor) override;

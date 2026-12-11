@@ -15,7 +15,6 @@ namespace TextGen
 class NullCalculator : public Calculator
 {
  public:
-  ~NullCalculator() override = default;
   void operator()(float theValue) override;
   float operator()() const override;
   void acceptor(const Acceptor& theAcceptor) override;

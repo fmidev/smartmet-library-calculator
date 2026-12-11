@@ -14,7 +14,6 @@ namespace TextGen
 class RangeAcceptor : public Acceptor
 {
  public:
-  ~RangeAcceptor() override = default;
   bool accept(float theValue) const override;
   Acceptor* clone() const override;
 

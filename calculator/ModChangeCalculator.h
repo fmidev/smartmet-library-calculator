@@ -19,7 +19,6 @@ class ModChangeCalculator : public Calculator
  public:
   ModChangeCalculator() = delete;
   ModChangeCalculator(int theModulo);
-  ~ModChangeCalculator() override = default;
   void operator()(float theValue) override;
   float operator()() const override;
   void acceptor(const Acceptor& theAcceptor) override;

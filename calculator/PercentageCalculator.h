@@ -19,7 +19,6 @@ class PercentageCalculator : public Calculator
  public:
   PercentageCalculator();
   PercentageCalculator(const PercentageCalculator& theOther);
-  ~PercentageCalculator() override = default;
   PercentageCalculator& operator=(const PercentageCalculator&) = default;
   void operator()(float theValue) override;
   float operator()() const override;

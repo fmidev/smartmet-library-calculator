@@ -19,7 +19,6 @@ class MaximumWindFunctionAnalyzer : public FunctionAnalyzer
 {
  public:
   MaximumWindFunctionAnalyzer() = delete;
-  ~MaximumWindFunctionAnalyzer() override = default;
   MaximumWindFunctionAnalyzer(const WeatherFunction& theAreaFunction,
                               const WeatherFunction& theTimeFunction,
                               const WeatherFunction& theSubTimeFunction);
