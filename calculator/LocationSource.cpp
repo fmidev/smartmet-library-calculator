@@ -23,6 +23,7 @@
 
 #include "LocationSource.h"
 #include "Settings.h"
+#include <mutex>
 #include <macgyver/Exception.h>
 #include <newbase/NFmiGlobals.h>
 #include <newbase/NFmiLocationFinder.h>
@@ -44,9 +45,14 @@ class LocationSource::Pimple
   bool hasCoordinates(const std::string& theLocation) const;
   NFmiPoint coordinates(const std::string& theLocation) const;
 
+  // The source is a singleton used by several threads at the same time
+  mutable std::mutex itsMutex;
   mutable std::string itsLastSuccessfulName;
   mutable NFmiPoint itsLastSuccessfulPoint;
   mutable NFmiLocationFinder itsFinder;
+
+ private:
+  bool find(const std::string& theLocation) const;
 
 };  // Pimple
 
@@ -65,6 +71,18 @@ LocationSource::Pimple::Pimple() : itsLastSuccessfulPoint(kFloatMissing, kFloatM
 // ----------------------------------------------------------------------
 
 bool LocationSource::Pimple::hasCoordinates(const std::string& theLocation) const
+{
+  std::lock_guard<std::mutex> lock(itsMutex);
+  return find(theLocation);
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * rief Find the location and remember it. The mutex must be locked.
+ */
+// ----------------------------------------------------------------------
+
+bool LocationSource::Pimple::find(const std::string& theLocation) const
 {
   if (theLocation.empty())
     throw Fmi::Exception(BCP, "Cannot request coordinates for an empty location name");
@@ -97,8 +115,12 @@ bool LocationSource::Pimple::hasCoordinates(const std::string& theLocation) cons
 
 NFmiPoint LocationSource::Pimple::coordinates(const std::string& theLocation) const
 {
-  if (hasCoordinates(theLocation))
-    return itsLastSuccessfulPoint;
+  {
+    // Another thread must not change the point between finding and returning it
+    std::lock_guard<std::mutex> lock(itsMutex);
+    if (find(theLocation))
+      return itsLastSuccessfulPoint;
+  }
 
   throw Fmi::Exception(BCP,
                        "Cannot request coordinates for unknown location '" + theLocation + "'");
