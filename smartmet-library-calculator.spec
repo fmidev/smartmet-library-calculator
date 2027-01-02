@@ -26,7 +26,6 @@ BuildRequires: %{smartmet_boost}-devel
 BuildRequires: smartmet-library-newbase-devel >= 26.12.3-4
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-gis-devel >= 26.12.3
-BuildRequires: freetype-devel
 %if %{with tests}
 BuildRequires: smartmet-library-regression
 %endif
